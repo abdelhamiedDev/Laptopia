@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.log
+backend/logs/
+# photos uploaded from the admin dashboard are data, not source code
+frontend/images/uploads/
