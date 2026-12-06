@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account · Laptopia</title>
+  <meta name="description" content="Laptopia: laptops, laptop spare parts and accessories in Egypt.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main" class="container page">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 id="greeting">My account</h1>
+      <button class="btn btn-secondary btn-sm" id="logout" type="button">Log out</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Account sections">
+      <button role="tab" id="tab-orders" aria-controls="panel" data-tab="orders">Orders</button>
+      <button role="tab" id="tab-profile" aria-controls="panel" data-tab="profile">Profile</button>
+      <button role="tab" id="tab-addresses" aria-controls="panel" data-tab="addresses">Addresses</button>
+      <button role="tab" id="tab-password" aria-controls="panel" data-tab="password">Password</button>
+    </div>
+    <div id="panel" role="tabpanel"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="/js/pages/account.js"></script>
+</body>
+</html>

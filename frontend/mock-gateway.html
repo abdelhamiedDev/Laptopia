@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TestPay · Secure payment (test mode)</title>
+  <!--
+    This page plays the role of the EXTERNAL payment gateway's checkout page.
+    On a real gateway (Paymob, Stripe...) the card form lives on THEIR site, so
+    Laptopia never receives card numbers (NFR-04). This test version has no
+    card form at all: you just choose the result you want to simulate.
+  -->
+  <style>
+    :root { --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --ok: #059669; --bad: #dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+           font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: var(--ink); }
+    .box { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 28px; box-shadow: 0 10px 30px rgb(0 0 0 / 6%); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; }
+    .brand span { background: #111827; color: #fff; border-radius: 6px; padding: 2px 8px; font-size: .75rem; letter-spacing: .05em; }
+    .test { background: #fef3c7; color: #92400e; border-radius: 8px; padding: 8px 12px; font-size: .85rem; margin: 16px 0; }
+    .amount { font-size: 2rem; font-weight: 800; margin: 4px 0 18px; }
+    .muted { color: var(--muted); font-size: .9rem; }
+    button { width: 100%; padding: 13px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .pay { background: var(--ok); color: #fff; }
+    .decline { background: #fff; color: var(--bad); border: 1px solid #fecaca; }
+    .back { background: none; color: var(--muted); }
+    button:disabled { opacity: .6; cursor: wait; }
+  </style>
+</head>
+<body>
+  <main class="box" id="box">
+    <div class="brand">TestPay <span>SANDBOX</span></div>
+    <p class="muted" id="status">Loading payment…</p>
+  </main>
+  <script type="module">
+    const box = document.getElementById('box');
+    const ref = new URLSearchParams(location.search).get('ref');
+    const money = (n) => new Intl.NumberFormat('en-EG', { style: 'currency', currency: 'EGP' }).format(n);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    function message(text) {
+      box.innerHTML = `<div class="brand">TestPay <span>SANDBOX</span></div><p class="muted">${esc(text)}</p>
+        <button class="back" onclick="history.back()">Back to the shop</button>`;
+    }
+
+    async function load() {
+      const res = await fetch(`/mock-gateway/api/sessions/${encodeURIComponent(ref)}`);
+      const session = await res.json();
+      if (!res.ok) return message(session.error);
+      if (session.status !== 'PENDING') {
+        return message(session.status === 'CANCELLED'
+          ? 'This payment was cancelled by the shop and can no longer be paid.'
+          : `This payment is already ${session.status.toLowerCase()}.`);
+      }
+      box.innerHTML = `
+        <div class="brand">TestPay <span>SANDBOX</span></div>
+        <div class="test" role="note">Test mode: no real card and no real money. Choose the result to simulate.</div>
+        <div class="muted">Laptopia, order #${esc(session.orderId)}</div>
+        <div class="amount">${money(session.amount)}</div>
+        <button class="pay" data-outcome="success">Simulate successful payment</button>
+        <button class="decline" data-outcome="decline">Simulate declined card</button>
+        <button class="back" onclick="location.href='/order.html?id=${esc(session.orderId)}'">Cancel and return to the shop</button>`;
+      box.querySelectorAll('[data-outcome]').forEach((b) => b.addEventListener('click', () => complete(b.dataset.outcome)));
+    }
+
+    async function complete(outcome) {
+      box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      const res = await fetch(`/mock-gateway/api/sessions/${encodeURIComponent(ref)}/complete`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ outcome }),
+      });
+      const result = await res.json();
+      if (!res.ok) return message(result.error);
+      location.href = result.returnUrl; // back to the shop, like a real gateway redirect
+    }
+
+    if (!ref) message('Missing payment reference.'); else load();
+  </script>
+</body>
+</html>
