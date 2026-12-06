@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laptopia Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- Login screen -->
+  <main id="login-screen" class="login-screen" hidden>
+    <form id="login-form" class="card" novalidate>
+      <div class="admin-brand"><span class="logo-mark">L</span> Laptopia <span class="badge">Staff</span></div>
+      <h1>Staff login</h1>
+      <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-block btn-lg" type="submit">Log in</button>
+      <p class="small muted" style="margin-top:14px"><a href="/">← Back to the store</a></p>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="app" class="admin-layout" hidden>
+    <aside class="admin-sidebar" id="sidebar">
+      <div class="admin-brand"><span class="logo-mark">L</span> Laptopia</div>
+      <nav aria-label="Admin sections"><ul id="menu"></ul></nav>
+      <div class="admin-user" id="admin-user"></div>
+    </aside>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="btn btn-secondary btn-sm menu-toggle" id="menu-toggle" aria-controls="sidebar" aria-expanded="false">Menu</button>
+        <h1 id="view-title">Dashboard</h1>
+        <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">View store ↗</a>
+      </header>
+      <section id="view" class="admin-view" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-head"><h2 id="modal-title"></h2><button class="btn btn-ghost btn-sm" data-close aria-label="Close">✕</button></div>
+    <div id="modal-body"></div>
+  </dialog>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>
